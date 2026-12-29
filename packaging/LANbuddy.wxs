@@ -1,0 +1,54 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="LANbuddy" Manufacturer="LANbuddy" Version="$(var.AppVersion)" UpgradeCode="501B3F76-4441-46DE-A921-477AE451E5B6" Scope="perUser" Compressed="yes" Language="1031">
+    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von LANbuddy ist bereits installiert." AllowSameVersionUpgrades="yes" IgnoreLanguage="yes" />
+    <Property Id="INSTALLDESKTOPSHORTCUT" Value="1" Secure="yes" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="LANbuddy jetzt starten" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <CustomAction Id="LaunchApp" FileRef="LANbuddyExe" ExeCommand="" Return="asyncNoWait" Impersonate="yes" />
+    <Icon Id="AppIcon.ico" SourceFile="LANbuddy\LANbuddy-Dateien.ico" /><Property Id="ARPPRODUCTICON" Value="AppIcon.ico" /><ui:WixUI Id="WixUI_InstallDir" />
+    <UI>
+      <Dialog Id="OptionsDlg" Width="370" Height="270" Title="[ProductName] Setup">
+        <Control Id="Title" Type="Text" X="20" Y="20" Width="330" Height="20" Text="{\WixUI_Font_Title}Optionen" />
+        <Control Id="DesktopShortcut" Type="CheckBox" X="20" Y="60" Width="330" Height="18" Property="INSTALLDESKTOPSHORTCUT" CheckBoxValue="1" Text="Desktopverknüpfung erstellen" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="Zurück">
+          <Publish Event="NewDialog" Value="WelcomeDlg" />
+        </Control>
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="Weiter">
+          <Publish Event="NewDialog" Value="VerifyReadyDlg" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Abbrechen">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="OptionsDlg" Order="5" Condition="NOT Installed" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="OptionsDlg" Order="5" Condition="NOT Installed" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApp" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcutComponent" Guid="7E0B8D52-3C1F-4B7A-9E64-2A5D91C0F3B8" Condition="INSTALLDESKTOPSHORTCUT = 1">
+        <Shortcut Id="DesktopShortcut" Name="LANbuddy" Target="[#LANbuddyExe]" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\LANbuddy\Installer" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="LANbuddy">
+          <Component Id="Application" Guid="4C1A16ED-F519-4A34-A5B6-358C9F45E29F">
+            <File Id="LANbuddyExe" Source="$(var.AppExe)" Name="LANbuddy.exe" />
+            <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="LANbuddy" Target="[#LANbuddyExe]" WorkingDirectory="INSTALLFOLDER" />
+            <RemoveFolder Id="RemoveAppFolder" On="uninstall" />
+            <RegistryValue Root="HKCU" Key="Software\LANbuddy\Installer" Name="Version" Type="string" Value="$(var.AppVersion)" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Main" Title="LANbuddy" Level="1">
+      <ComponentRef Id="Application" />
+      <ComponentRef Id="DesktopShortcutComponent" />
+    </Feature>
+  </Package>
+</Wix>
