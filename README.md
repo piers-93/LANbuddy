@@ -4,6 +4,13 @@ Windows-Programm für LAN-Partys: Netzwerk einrichten und Dateien oder ganze Ord
 
 ## Funktionen
 
+![Download](Screenshots/Download.png)  
+
+![Download](Screenshots/AdapterConfiguration.png)  
+
+![Download](Screenshots/Networkdiagnosis.png)  
+
+
 - Findet andere Computer mit LANbuddy automatisch im Netzwerk (UDP-Broadcast, Port 45454)
 - Teilen: Dateien oder Ordner in das Fenster ziehen
 - Kopieren: Einträge herausziehen oder über „Speichern unter ...“ sichern
